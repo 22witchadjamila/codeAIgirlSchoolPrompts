@@ -1,0 +1,966 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PromptKit — CodeAI Girl</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0D0D14;
+  --surface:#141420;
+  --surface2:#1C1C2E;
+  --surface3:#252538;
+  --purple:#7F77DD;
+  --purple-dim:#534AB7;
+  --purple-light:#AFA9EC;
+  --green:#1D9E75;
+  --green-light:#5DCAA5;
+  --white:#F0EEF8;
+  --muted:#8A88A8;
+  --dim:#4A4860;
+  --border:rgba(127,119,221,0.12);
+  --border-bright:rgba(127,119,221,0.35);
+  --claude-c:#CC785C;
+  --chatgpt-c:#10A37F;
+  --gemini-c:#4285F4;
+}
+body{background:var(--bg);font-family:'Inter',sans-serif;color:var(--white);min-height:100vh;overflow-x:hidden;}
+
+/* ─── HERO ─── */
+.hero{
+  padding:32px 20px 24px;
+  position:relative;
+  overflow:hidden;
+}
+.hero-glow{
+  position:absolute;top:-80px;right:-60px;
+  width:300px;height:300px;
+  background:radial-gradient(circle,rgba(127,119,221,0.18) 0%,transparent 70%);
+  pointer-events:none;
+}
+.hero-glow2{
+  position:absolute;bottom:-40px;left:-40px;
+  width:200px;height:200px;
+  background:radial-gradient(circle,rgba(29,158,117,0.12) 0%,transparent 70%);
+  pointer-events:none;
+}
+
+/* top bar */
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;}
+
+/* LOGO */
+.logo{display:flex;flex-direction:column;align-items:flex-start;gap:0;}
+.logo-wordmark{display:flex;align-items:baseline;gap:1px;line-height:1;}
+.logo-code{font-size:26px;font-weight:400;color:var(--white);letter-spacing:-0.5px;}
+.logo-ai{font-size:26px;font-weight:600;color:var(--purple);letter-spacing:-0.5px;}
+.logo-bar{height:3px;width:50px;background:var(--green);border-radius:2px;margin-top:4px;}
+
+/* FOUNDER PILL */
+.founder{
+  display:flex;align-items:center;gap:8px;
+  background:var(--surface2);
+  border:0.5px solid var(--border-bright);
+  border-radius:100px;
+  padding:5px 12px 5px 5px;
+}
+.founder-img{
+  width:30px;height:30px;border-radius:50%;
+  overflow:hidden;border:1.5px solid var(--purple-dim);
+  flex-shrink:0;
+  background:var(--surface3);
+  display:flex;align-items:center;justify-content:center;
+}
+.founder-img img{width:100%;height:100%;object-fit:cover;object-position:top center;}
+.founder-initials{font-size:11px;font-weight:600;color:var(--purple-light);}
+.founder-text{}
+.founder-label{font-size:9px;color:var(--dim);letter-spacing:1px;text-transform:uppercase;line-height:1;}
+.founder-name{font-size:11px;color:var(--purple-light);font-weight:500;line-height:1.3;}
+
+/* HEADLINE */
+.headline{
+  font-family:'Syne',sans-serif;
+  font-size:34px;font-weight:800;
+  line-height:1.05;letter-spacing:-1px;
+  margin-bottom:10px;
+}
+.headline em{color:var(--purple);font-style:normal;}
+.headline .hl-green{color:var(--green-light);font-style:normal;}
+
+.tagline{font-size:13px;color:var(--muted);line-height:1.65;font-weight:400;max-width:360px;}
+
+/* STATS */
+.stats{
+  display:flex;gap:0;
+  margin-top:22px;
+  background:var(--surface2);
+  border:0.5px solid var(--border);
+  border-radius:14px;overflow:hidden;
+}
+.stat{flex:1;padding:13px 10px;text-align:center;border-right:0.5px solid var(--border);}
+.stat:last-child{border-right:none;}
+.stat-n{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:var(--purple);}
+.stat-l{font-size:10px;color:var(--dim);letter-spacing:0.5px;text-transform:uppercase;margin-top:1px;}
+
+/* ─── AI FILTER ─── */
+.ai-row{
+  display:flex;gap:8px;
+  padding:0 20px;margin-bottom:18px;
+  overflow-x:auto;scrollbar-width:none;
+}
+.ai-row::-webkit-scrollbar{display:none;}
+.ai-tab{
+  flex-shrink:0;display:flex;align-items:center;gap:7px;
+  padding:8px 16px;border-radius:100px;
+  border:0.5px solid var(--border);
+  background:var(--surface2);
+  cursor:pointer;font-size:13px;font-weight:500;
+  color:var(--muted);transition:all 0.2s;user-select:none;
+}
+.ai-tab:hover{border-color:var(--border-bright);color:var(--white);}
+.ai-tab.active{background:var(--purple);color:#fff;border-color:var(--purple);font-weight:600;}
+.ai-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+
+/* ─── SEARCH ─── */
+.search-wrap{position:relative;padding:0 20px;margin-bottom:18px;}
+.search-icon{position:absolute;left:36px;top:50%;transform:translateY(-50%);color:var(--dim);pointer-events:none;}
+.search-input{
+  width:100%;background:var(--surface2);
+  border:0.5px solid var(--border);border-radius:12px;
+  padding:11px 16px 11px 42px;
+  font-size:14px;color:var(--white);
+  font-family:'Inter',sans-serif;outline:none;
+  transition:border-color 0.2s;
+}
+.search-input:focus{border-color:var(--border-bright);}
+.search-input::placeholder{color:var(--dim);}
+
+/* ─── SECTION LABEL ─── */
+.sec-label{
+  font-size:10px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--dim);font-weight:500;
+  padding:0 20px;margin-bottom:10px;
+}
+
+/* ─── CATEGORY PILLS ─── */
+.cats{
+  display:flex;gap:8px;
+  padding:0 20px;overflow-x:auto;
+  scrollbar-width:none;margin-bottom:22px;
+}
+.cats::-webkit-scrollbar{display:none;}
+.cat-btn{
+  flex-shrink:0;display:flex;align-items:center;gap:8px;
+  padding:9px 16px;
+  background:var(--surface2);border:0.5px solid var(--border);
+  border-radius:100px;cursor:pointer;
+  font-size:12px;font-weight:500;color:var(--muted);
+  transition:all 0.2s;user-select:none;white-space:nowrap;
+}
+.cat-btn:hover{border-color:var(--border-bright);color:var(--white);}
+.cat-btn.active{background:rgba(127,119,221,0.15);border-color:var(--border-bright);color:var(--purple-light);}
+.cat-icon-wrap{
+  width:22px;height:22px;border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;background:var(--surface3);
+}
+
+/* ─── PROMPT CARDS ─── */
+.cards{padding:0 20px;display:flex;flex-direction:column;gap:12px;}
+
+.pcard{
+  background:var(--surface);
+  border:0.5px solid var(--border);
+  border-radius:18px;overflow:hidden;
+  transition:border-color 0.25s,transform 0.2s;
+}
+.pcard:hover{border-color:var(--border-bright);transform:translateY(-1px);}
+
+.pcard-head{
+  display:flex;align-items:flex-start;
+  justify-content:space-between;
+  padding:16px 16px 10px;gap:10px;
+}
+.pcard-left{display:flex;align-items:flex-start;gap:12px;flex:1;}
+.pcard-emoji{
+  width:42px;height:42px;flex-shrink:0;
+  border-radius:12px;background:var(--surface3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;border:0.5px solid var(--border);
+}
+.pcard-title{font-size:14px;font-weight:600;color:var(--white);line-height:1.3;margin-bottom:3px;}
+.pcard-sub{font-size:12px;color:var(--muted);font-weight:400;}
+
+.ai-badge{
+  flex-shrink:0;font-size:10px;
+  padding:3px 9px;border-radius:100px;font-weight:600;
+  letter-spacing:0.4px;white-space:nowrap;
+}
+.b-claude{background:rgba(204,120,92,0.15);color:#E8906A;border:0.5px solid rgba(204,120,92,0.3);}
+.b-chatgpt{background:rgba(16,163,127,0.15);color:#5DCAA5;border:0.5px solid rgba(16,163,127,0.3);}
+.b-gemini{background:rgba(66,133,244,0.15);color:#7BA8F0;border:0.5px solid rgba(66,133,244,0.3);}
+.b-all{background:rgba(127,119,221,0.12);color:var(--purple-light);border:0.5px solid var(--border-bright);}
+
+/* PROMPT BODY */
+.pcard-preview{
+  margin:0 16px 10px;
+  background:var(--surface2);
+  border-radius:10px;padding:11px 14px;
+  font-size:12.5px;color:var(--muted);
+  line-height:1.65;
+  border-left:2px solid var(--purple-dim);
+  cursor:pointer;
+  transition:background 0.2s;
+  position:relative;
+}
+.pcard-preview:hover{background:var(--surface3);}
+
+.pcard-full{
+  display:none;
+  margin:0 16px 10px;
+  background:var(--surface3);
+  border-radius:10px;padding:14px;
+  font-size:12.5px;color:var(--white);
+  line-height:1.75;
+  border:0.5px solid var(--border-bright);
+  white-space:pre-wrap;font-family:'Inter',monospace;
+}
+.pcard-full.open{display:block;}
+
+/* EXPAND */
+.expand-row{
+  display:flex;align-items:center;gap:5px;
+  padding:0 16px 10px;
+  cursor:pointer;font-size:11px;color:var(--dim);
+  user-select:none;transition:color 0.2s;
+}
+.expand-row:hover{color:var(--purple-light);}
+.chev{display:inline-block;transition:transform 0.2s;font-style:normal;}
+.chev.open{transform:rotate(180deg);}
+
+/* FOOTER */
+.pcard-foot{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:8px 16px 14px;gap:10px;
+}
+.tags{display:flex;gap:5px;flex-wrap:wrap;}
+.tag{
+  font-size:10px;padding:3px 8px;border-radius:100px;
+  background:var(--surface3);color:var(--dim);font-weight:500;
+}
+
+.copy-btn{
+  display:flex;align-items:center;gap:6px;
+  padding:8px 16px;background:var(--surface3);
+  border:0.5px solid var(--border);border-radius:100px;
+  cursor:pointer;font-size:12px;font-weight:600;
+  color:var(--muted);transition:all 0.2s;white-space:nowrap;flex-shrink:0;
+  user-select:none;
+}
+.copy-btn:hover{background:var(--purple);color:#fff;border-color:var(--purple);}
+.copy-btn.copied{background:var(--green);color:#fff;border-color:var(--green);}
+
+/* EMPTY */
+.empty{text-align:center;padding:48px 20px;color:var(--dim);}
+.empty-icon{font-size:32px;margin-bottom:12px;}
+
+/* FOOTER */
+.page-footer{
+  margin-top:40px;padding:24px 20px;
+  border-top:0.5px solid var(--border);
+  text-align:center;
+}
+.footer-logo{display:flex;flex-direction:column;align-items:center;gap:4px;margin-bottom:10px;}
+.footer-logo .logo-wordmark{gap:1px;}
+.footer-logo .logo-code{font-size:20px;}
+.footer-logo .logo-ai{font-size:20px;}
+.footer-logo .logo-bar{width:38px;height:2px;}
+.footer-text{font-size:12px;color:var(--dim);line-height:1.7;}
+.footer-text span{color:var(--purple-light);}
+
+/* DIVIDER */
+.divider{height:0.5px;background:var(--border);margin:0 20px;}
+</style>
+
+<div class="app">
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+
+  <div class="topbar">
+    <!-- LOGO CodeAI -->
+    <div class="logo">
+      <div class="logo-wordmark">
+        <span class="logo-code">Code</span><span class="logo-ai">AI</span>
+      </div>
+      <div class="logo-bar"></div>
+    </div>
+
+    <!-- FOUNDER -->
+    <div class="founder">
+      <div class="founder-img" id="founderImg">
+        <span class="founder-initials">WF</span>
+      </div>
+      <div class="founder-text">
+        <div class="founder-label">Founder</div>
+        <div class="founder-name">Witcha Francisco</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="headline">
+    Domina a IA<br>como <em>estudante</em><br><span class="hl-green">de elite.</span>
+  </div>
+  <div class="tagline">
+    Biblioteca de prompts para Claude, ChatGPT & Gemini — organizada por situação de estudo. Copia, cola, aprende de verdade.
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-n" id="totalCount">32</div><div class="stat-l">Prompts</div></div>
+    <div class="stat"><div class="stat-n">7</div><div class="stat-l">Categorias</div></div>
+    <div class="stat"><div class="stat-n">3</div><div class="stat-l">IAs</div></div>
+    <div class="stat"><div class="stat-n">100%</div><div class="stat-l">Grátis</div></div>
+  </div>
+</div>
+
+<!-- AI FILTER -->
+<div class="ai-row" id="aiRow">
+  <div class="ai-tab active" data-ai="all">
+    <div class="ai-dot" style="background:var(--purple);"></div>Todos
+  </div>
+  <div class="ai-tab" data-ai="claude">
+    <div class="ai-dot" style="background:var(--claude-c);"></div>Claude
+  </div>
+  <div class="ai-tab" data-ai="chatgpt">
+    <div class="ai-dot" style="background:var(--chatgpt-c);"></div>ChatGPT
+  </div>
+  <div class="ai-tab" data-ai="gemini">
+    <div class="ai-dot" style="background:var(--gemini-c);"></div>Gemini
+  </div>
+</div>
+
+<div class="divider" style="margin-bottom:18px;"></div>
+
+<!-- SEARCH -->
+<div class="search-wrap">
+  <div class="search-icon">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+  </div>
+  <input class="search-input" id="searchInput" placeholder="Pesquisar por situação de estudo...">
+</div>
+
+<!-- CATS -->
+<div class="sec-label">Situação de estudo</div>
+<div class="cats" id="catsWrap"></div>
+
+<!-- PROMPTS -->
+<div class="sec-label" id="promptsLabel">Todos os prompts</div>
+<div class="cards" id="cardsWrap"></div>
+
+<!-- FOOTER -->
+<div class="page-footer">
+  <div class="footer-logo">
+    <div class="logo-wordmark">
+      <span class="logo-code" style="font-size:20px;">Code</span><span class="logo-ai" style="font-size:20px;">AI</span>
+    </div>
+    <div class="logo-bar" style="width:38px;height:2px;"></div>
+  </div>
+  <div class="footer-text">
+    Criado por <span>Witcha Francisco</span> · CodeAI Girl<br>
+    Partilha com quem quer estudar melhor com IA ✦
+  </div>
+</div>
+
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────
+const CATS = [
+  {id:'all',   name:'Todos',           icon:'✦'},
+  {id:'prova', name:'Estudar p/ prova',icon:'📚'},
+  {id:'conceito',name:'Aprender conceito',icon:'💡'},
+  {id:'pesquisa',name:'Fazer pesquisa', icon:'🔍'},
+  {id:'documento',name:'Organizar doc.',icon:'📄'},
+  {id:'referencia',name:'Referências',  icon:'🔖'},
+  {id:'resumo',name:'Resumir matéria',  icon:'✂️'},
+  {id:'exercicio',name:'Exercícios',    icon:'✏️'},
+];
+
+const PROMPTS = [
+  // ── PROVA ──
+  {id:1,cat:'prova',ai:'all',emoji:'🧠',
+   title:'Tutor personalizado para exame',
+   sub:'Prepara-te como se tivesses um professor só para ti',
+   preview:'Actua como meu tutor pessoal. Identifica os conceitos mais importantes e explica com exemplos práticos...',
+   full:`Actua como meu tutor pessoal especialista em [DISCIPLINA].
+
+Vou ter um exame sobre [TÓPICO] em [DATA].
+
+Por favor:
+1. Identifica os 5 conceitos mais importantes que devo dominar
+2. Explica cada um de forma simples mas completa
+3. Dá 2 exemplos práticos por conceito
+4. No final, faz-me 3 perguntas para testar se percebi
+
+O meu nível actual: [INICIANTE / INTERMÉDIO / AVANÇADO]
+Tempo disponível: [X horas]
+
+Começa pelo conceito mais importante.`,
+   tags:['exame','tutor','personalizado']},
+
+  {id:2,cat:'prova',ai:'claude',emoji:'🗺️',
+   title:'Mapa mental da matéria',
+   sub:'Visualiza toda a matéria de forma organizada',
+   preview:'Cria um mapa mental completo e estruturado de toda a matéria para o exame...',
+   full:`Cria um mapa mental completo para eu estudar [TÓPICO / DISCIPLINA].
+
+Estrutura assim:
+→ TEMA CENTRAL: [nome]
+  → Subtema 1
+    → Conceito A — definição em 1 frase
+    → Conceito B — definição em 1 frase
+    → Relação entre eles: ...
+  → Subtema 2
+    → ...
+
+Usa símbolos (→, ●, ▸) para facilitar a leitura visual.
+No final, indica os 3 pontos que aparecem SEMPRE em exames sobre este tema.
+
+Matéria para trabalhar: [cola aqui os teus apontamentos]`,
+   tags:['mapa mental','visual','organização']},
+
+  {id:3,cat:'prova',ai:'chatgpt',emoji:'🔁',
+   title:'Técnica Feynman com IA',
+   sub:'Aprende explicando — o método dos génios',
+   preview:'Usa o método Feynman: explica o conceito com as tuas palavras e a IA corrige o que está errado...',
+   full:`Vou usar a Técnica Feynman para aprender [CONCEITO].
+
+O processo:
+1. Eu explico o conceito com as minhas próprias palavras (abaixo)
+2. Tu avalias onde estou confuso ou errado
+3. Simplificas o que não ficou claro
+4. Confirmas se a minha compreensão está correcta
+
+A minha explicação:
+"[escreve aqui a tua tentativa]"
+
+Sê honesto. Se estiver errado, corrige com gentileza mas com clareza. Usa analogias simples.`,
+   tags:['feynman','método','compreensão']},
+
+  {id:4,cat:'prova',ai:'gemini',emoji:'⚡',
+   title:'Simulação de exame completa',
+   sub:'Treina com perguntas no formato do teu teste real',
+   preview:'Simula um exame completo com correcção automática e explicação de cada resposta...',
+   full:`Cria uma simulação de exame sobre [TÓPICO].
+
+Formato que quero:
+- [X] perguntas de escolha múltipla (com 4 opções cada)
+- [X] perguntas de desenvolvimento curto (máx. 5 linhas)
+- [X] problemas práticos / exercícios
+
+Nível de dificuldade: [fácil / médio / difícil]
+Disciplina: [nome]
+Módulo / capítulo: [indica]
+
+Depois de eu responder tudo, corrige e explica o raciocínio correcto de cada resposta. No final, indica a minha percentagem provável.`,
+   tags:['simulação','exame','correcção']},
+
+  {id:5,cat:'prova',ai:'all',emoji:'🧩',
+   title:'Perguntas difíceis do professor',
+   sub:'Antecipa o que o professor vai perguntar',
+   preview:'Gera as perguntas mais prováveis de cair no exame com base nos tópicos principais...',
+   full:`Actua como um professor experiente de [DISCIPLINA].
+
+Com base nos seguintes tópicos: [lista os tópicos]
+
+Faz o seguinte:
+1. Lista as 10 perguntas mais prováveis de aparecer no exame
+2. Ordena do mais frequente para o menos frequente
+3. Para cada pergunta, indica o nível de dificuldade (fácil/médio/difícil)
+4. Dá uma dica de como responder a cada uma
+
+Formato de exame: [escrito / oral / múltipla escolha]`,
+   tags:['previsão','professor','estratégia']},
+
+  // ── CONCEITO ──
+  {id:6,cat:'conceito',ai:'all',emoji:'💡',
+   title:'Explica como se eu tivesse 15 anos',
+   sub:'Qualquer conceito, sem jargão académico',
+   preview:'Explica [CONCEITO] de forma simples, com analogia do dia-a-dia e exemplos práticos...',
+   full:`Explica [CONCEITO] de forma que qualquer pessoa de 15 anos consiga entender.
+
+Regras:
+- Usa linguagem simples, sem jargão técnico
+- Começa com uma analogia do dia-a-dia
+- Dá 2 exemplos práticos e concretos
+- Explica porque é que este conceito é importante
+- No final, resume em 3 pontos-chave
+
+Disciplina / contexto: [indica]
+O que já sei sobre o tema: [indica ou deixa em branco]`,
+   tags:['simplificar','analogia','básico']},
+
+  {id:7,cat:'conceito',ai:'claude',emoji:'🔗',
+   title:'Liga conceitos entre si',
+   sub:'Entende como os temas se relacionam',
+   preview:'Mostra como [CONCEITO A] e [CONCEITO B] se relacionam e como um influencia o outro...',
+   full:`Quero entender como [CONCEITO A] e [CONCEITO B] se relacionam.
+
+Por favor:
+1. Explica cada um brevemente (2-3 frases)
+2. Mostra como estão ligados — causa e efeito, dependência, oposição?
+3. Dá um exemplo onde ambos aparecem juntos
+4. Explica o que acontece se um mudar — o outro muda também?
+
+Contexto da disciplina: [indica]
+Nível do curso: [1º ano / 2º ano / etc.]`,
+   tags:['relações','compreensão','ligação']},
+
+  {id:8,cat:'conceito',ai:'chatgpt',emoji:'🎯',
+   title:'Conceito → aplicação real',
+   sub:'Do teórico para o prático em segundos',
+   preview:'Mostra onde [CONCEITO] aparece no mundo real e como é usado na prática profissional...',
+   full:`Preciso de entender onde [CONCEITO] se aplica na realidade.
+
+Mostra-me:
+1. 3 exemplos de uso no mundo real (não no livro — na vida real)
+2. Como profissionais de [ÁREA] usam este conceito no trabalho
+3. Um problema real que este conceito resolve
+4. Uma situação em que NÃO funciona (limitações)
+
+Quero entender o "para quê" disto tudo.
+Área de estudo: [indica]`,
+   tags:['aplicação','prática','mundo real']},
+
+  {id:9,cat:'conceito',ai:'gemini',emoji:'❓',
+   title:'Responde às minhas dúvidas',
+   sub:'Manda as tuas dúvidas e recebe respostas claras',
+   preview:'Faz uma lista das tuas dúvidas e recebe respostas directas, sem rodeios...',
+   full:`Tenho as seguintes dúvidas sobre [TÓPICO / DISCIPLINA]:
+
+Dúvida 1: [escreve aqui]
+Dúvida 2: [escreve aqui]
+Dúvida 3: [escreve aqui]
+
+Para cada dúvida:
+- Responde directamente (sem rodeios)
+- Se houver um erro conceptual na minha dúvida, corrige-o
+- Dá um exemplo que clarifica a resposta
+- Indica se isto é importante para o exame (sim/não/talvez)
+
+Disciplina: [indica]`,
+   tags:['dúvidas','clareza','directo']},
+
+  // ── PESQUISA ──
+  {id:10,cat:'pesquisa',ai:'all',emoji:'🔍',
+   title:'Estrutura de pesquisa académica',
+   sub:'Organiza qualquer pesquisa do zero',
+   preview:'Define a estrutura completa para uma pesquisa académica sobre qualquer tema...',
+   full:`Ajuda-me a estruturar uma pesquisa académica sobre [TEMA].
+
+Preciso de:
+1. Título provisório (3 opções)
+2. Estrutura / índice sugerido (introdução, capítulos, conclusão)
+3. 5 questões de investigação relevantes
+4. Palavras-chave para pesquisar nas bases de dados
+5. Fontes sugeridas (tipos: livros, artigos, sites académicos)
+6. Cronograma sugerido para [X semanas]
+
+Nível académico: [licenciatura / pós-graduação]
+Número de páginas: [indica]
+Estilo de citação: [APA / MBE / outro]`,
+   tags:['pesquisa','estrutura','académico']},
+
+  {id:11,cat:'pesquisa',ai:'claude',emoji:'🔎',
+   title:'Análise crítica de um texto',
+   sub:'Analisa qualquer artigo ou documento académico',
+   preview:'Cola um texto e recebe uma análise crítica completa com pontos fortes e fracos...',
+   full:`Analisa criticamente o seguinte texto académico:
+
+[COLA AQUI O TEXTO OU O RESUMO]
+
+Por favor avalia:
+1. Argumento principal — qual é e está bem sustentado?
+2. Evidências usadas — são relevantes e credíveis?
+3. Pontos fortes do texto
+4. Pontos fracos ou lacunas
+5. Perspectivas que o autor ignorou
+6. A tua avaliação geral (1 parágrafo)
+
+Contexto: [para que disciplina / trabalho é este texto?]`,
+   tags:['análise','crítica','texto']},
+
+  {id:12,cat:'pesquisa',ai:'chatgpt',emoji:'🌐',
+   title:'Resumo de múltiplas fontes',
+   sub:'Sintetiza várias fontes numa visão coerente',
+   preview:'Cola várias fontes e recebe uma síntese coerente que integra todas as perspectivas...',
+   full:`Tenho as seguintes fontes sobre [TEMA]:
+
+Fonte 1: [resume ou cola o excerto]
+Fonte 2: [resume ou cola o excerto]
+Fonte 3: [resume ou cola o excerto]
+
+Por favor:
+1. Identifica os pontos onde as fontes concordam
+2. Identifica onde divergem e explica porquê
+3. Sintetiza as ideias principais numa visão coerente
+4. Indica qual a fonte mais credível e porquê
+5. Sugere o que ainda falta investigar
+
+Tema da pesquisa: [indica]`,
+   tags:['síntese','fontes','integração']},
+
+  // ── DOCUMENTO ──
+  {id:13,cat:'documento',ai:'all',emoji:'📄',
+   title:'Organiza e estrutura um documento',
+   sub:'Transforma apontamentos caóticos num documento profissional',
+   preview:'Cola os teus apontamentos desorganizados e recebe um documento limpo e estruturado...',
+   full:`Tenho estes apontamentos / conteúdo desorganizado:
+
+[COLA AQUI O TEU CONTEÚDO]
+
+Por favor:
+1. Organiza numa estrutura lógica com títulos e subtítulos
+2. Remove repetições e informação irrelevante
+3. Melhora a linguagem para um registo académico/profissional
+4. Adiciona transições entre secções
+5. Cria um parágrafo de introdução e um de conclusão
+
+Tipo de documento: [relatório / trabalho académico / apresentação / outro]
+Tom: [formal / semi-formal]
+Número de palavras alvo: [indica]`,
+   tags:['organizar','apontamentos','documento']},
+
+  {id:14,cat:'documento',ai:'claude',emoji:'✍️',
+   title:'Introdução e conclusão perfeitas',
+   sub:'As partes mais difíceis — feitas bem',
+   preview:'Gera uma introdução e conclusão profissionais com base no corpo do teu trabalho...',
+   full:`Tenho o corpo do meu trabalho sobre [TEMA].
+
+Resumo do que abordei: [resume os pontos principais aqui]
+
+Por favor cria:
+
+INTRODUÇÃO que inclua:
+- Contextualização do tema (2-3 frases)
+- Justificação da relevância
+- Objectivos do trabalho
+- Estrutura do documento
+
+CONCLUSÃO que inclua:
+- Síntese dos pontos principais
+- Resposta à questão de investigação
+- Limitações encontradas
+- Sugestões para trabalho futuro
+
+Tom: [académico formal]
+Extensão de cada parte: [indica palavras]`,
+   tags:['introdução','conclusão','escrita']},
+
+  {id:15,cat:'documento',ai:'chatgpt',emoji:'💬',
+   title:'Melhora o meu parágrafo',
+   sub:'Eleva a qualidade do teu texto académico',
+   preview:'Cola um parágrafo e recebe uma versão melhorada com explicação das mudanças feitas...',
+   full:`Melhora o seguinte parágrafo para um trabalho académico:
+
+[COLA AQUI O TEU PARÁGRAFO]
+
+Objectivos da melhoria:
+1. Linguagem mais formal e académica
+2. Frases mais claras e concisas
+3. Melhor fluxo e coerência
+4. Eliminar erros gramaticais
+5. Manter o meu argumento original
+
+Depois de apresentares a versão melhorada, explica as principais mudanças que fizeste e porquê.
+
+Disciplina / contexto: [indica]`,
+   tags:['escrita','melhorar','académico']},
+
+  // ── REFERÊNCIAS ──
+  {id:16,cat:'referencia',ai:'all',emoji:'🔖',
+   title:'Gera referências bibliográficas',
+   sub:'Formata qualquer fonte no estilo correcto',
+   preview:'Indica a fonte e o estilo de citação — recebe a referência bibliográfica formatada correctamente...',
+   full:`Preciso de formatar as seguintes fontes em [APA 7ª ed. / MBE / Harvard / IEEE]:
+
+Fonte 1:
+- Tipo: [livro / artigo / website / vídeo / outro]
+- Autor(es): [nome]
+- Título: [indica]
+- Ano: [indica]
+- Editora / Revista / URL: [indica]
+- Páginas (se aplicável): [indica]
+
+[Repete para mais fontes]
+
+Por favor:
+1. Formata cada referência correctamente
+2. Organiza por ordem alfabética
+3. Indica se falta alguma informação necessária`,
+   tags:['APA','referências','citação']},
+
+  {id:17,cat:'referencia',ai:'claude',emoji:'📎',
+   title:'Cita dentro do texto',
+   sub:'Aprende a fazer citações directas e indirectas',
+   preview:'Mostra como citar correctamente dentro do corpo do texto em diferentes situações...',
+   full:`Preciso de aprender a citar correctamente dentro do texto em [APA / Harvard / outro].
+
+Tenho as seguintes situações:
+
+Situação 1: Quero citar directamente (cópia exacta) de:
+Autor: [nome], Ano: [ano], Página: [página]
+Frase original: "[frase que quero citar]"
+
+Situação 2: Quero parafrasear (dizer com as minhas palavras) a ideia de:
+Autor: [nome], Ano: [ano]
+Ideia: [resume a ideia]
+
+Por favor mostra como ficaria cada citação dentro de uma frase minha, e explica a regra geral para casos semelhantes.`,
+   tags:['citação in-text','paráfrase','regras']},
+
+  // ── RESUMO ──
+  {id:18,cat:'resumo',ai:'all',emoji:'✂️',
+   title:'Resume qualquer texto',
+   sub:'De longo e confuso para curto e claro',
+   preview:'Cola qualquer texto e recebe um resumo estruturado com os pontos essenciais...',
+   full:`Resume o seguinte texto de forma clara e estruturada:
+
+[COLA AQUI O TEXTO]
+
+Formato do resumo:
+- Ideia principal (1 frase)
+- Pontos-chave (lista com bullets)
+- O que aprendi com isto (1 parágrafo)
+- 3 palavras que definem o texto
+
+Extensão do resumo: [indica — ex: máx. 200 palavras]
+Para que serve este resumo: [exame / apresentação / trabalho]`,
+   tags:['resumo','síntese','clareza']},
+
+  {id:19,cat:'resumo',ai:'claude',emoji:'📋',
+   title:'Resumo de capítulo de livro',
+   sub:'Extrai o essencial de qualquer capítulo',
+   preview:'Cola o capítulo ou indica o título e recebe o resumo essencial para estudo...',
+   full:`Preciso de um resumo detalhado do seguinte capítulo:
+
+Livro: [título]
+Capítulo: [número e nome]
+Autor: [nome]
+
+[COLA AQUI O CONTEÚDO SE DISPONÍVEL]
+
+O resumo deve incluir:
+1. Contexto — o que o capítulo quer explicar
+2. Conceitos principais introduzidos (lista)
+3. Argumentos ou teorias apresentadas
+4. Exemplos usados pelo autor
+5. Como este capítulo se liga ao anterior/seguinte
+6. O que é mais importante para o exame
+
+Estou a estudar para: [indica a disciplina e o contexto]`,
+   tags:['livro','capítulo','estudo']},
+
+  // ── EXERCÍCIO ──
+  {id:20,cat:'exercicio',ai:'all',emoji:'✏️',
+   title:'Resolve e explica passo a passo',
+   sub:'Entende como chegar à resposta certa',
+   preview:'Cola o exercício e recebe a resolução passo a passo com explicação de cada etapa...',
+   full:`Resolve o seguinte exercício passo a passo:
+
+[COLA AQUI O EXERCÍCIO]
+
+O que preciso:
+1. Identificação do tipo de problema
+2. Fórmulas / conceitos necessários
+3. Resolução passo a passo (mostra todos os passos, mesmo os óbvios)
+4. Resultado final
+5. Explicação de porque cada passo é necessário
+6. Erros comuns que os alunos cometem neste tipo de exercício
+
+Disciplina: [indica]
+O que já tentei: [indica ou deixa em branco]`,
+   tags:['resolução','passo a passo','exercício']},
+
+  {id:21,cat:'exercicio',ai:'claude',emoji:'🎲',
+   title:'Gera exercícios para praticar',
+   sub:'Pratica com exercícios criados especialmente para ti',
+   preview:'Indica o tema e o nível — recebe exercícios novos com dificuldade progressiva...',
+   full:`Cria uma série de exercícios de prática sobre [TÓPICO].
+
+Quero:
+- 3 exercícios fáceis (conceito básico)
+- 3 exercícios de nível médio (aplicação)
+- 2 exercícios difíceis (integração de conceitos)
+
+Para cada exercício:
+- Enunciado claro
+- Dica (sem revelar a resposta)
+- Indicação do conceito que está a ser testado
+
+Depois de eu tentar resolver, mostra as soluções completas.
+
+Disciplina: [indica]
+Capítulo / tema específico: [indica]
+Formato de exame: [escolha múltipla / problemas / desenvolvimento]`,
+   tags:['prática','exercícios','progressivo']},
+
+  {id:22,cat:'exercicio',ai:'chatgpt',emoji:'🔧',
+   title:'Corrige o meu trabalho / código',
+   sub:'Recebe feedback detalhado sobre o que fizeste',
+   preview:'Cola o teu trabalho ou código e recebe correcção com explicação do que estava errado...',
+   full:`Corrige o seguinte trabalho/código/resposta:
+
+[COLA AQUI O TEU TRABALHO]
+
+Por favor:
+1. Identifica os erros (erros de lógica, conceito, sintaxe, etc.)
+2. Explica porque cada coisa está errada
+3. Mostra a versão corrigida
+4. Dá-me uma nota provável e justifica
+5. Lista o que posso melhorar da próxima vez
+
+Tipo de trabalho: [código Java / ensaio / problema matemático / outro]
+Disciplina: [indica]
+O que estava a tentar fazer: [explica o teu objectivo]`,
+   tags:['correcção','feedback','código']},
+];
+
+// ── STATE ──
+let activeCat = 'all';
+let activeAI = 'all';
+let searchQ = '';
+
+// ── RENDER CATS ──
+function renderCats(){
+  const wrap = document.getElementById('catsWrap');
+  wrap.innerHTML = '';
+  CATS.forEach(c=>{
+    const btn = document.createElement('div');
+    btn.className = 'cat-btn' + (activeCat===c.id?' active':'');
+    btn.innerHTML = `<span class="cat-icon-wrap">${c.icon}</span>${c.name}`;
+    btn.onclick = ()=>{ activeCat=c.id; render(); };
+    wrap.appendChild(btn);
+  });
+}
+
+// ── RENDER CARDS ──
+function render(){
+  renderCats();
+  const wrap = document.getElementById('cardsWrap');
+  wrap.innerHTML='';
+
+  let filtered = PROMPTS.filter(p=>{
+    const catOk = activeCat==='all' || p.cat===activeCat;
+    const aiOk  = activeAI==='all'  || p.ai==='all' || p.ai===activeAI;
+    const sq = searchQ.toLowerCase();
+    const sOk = !sq || p.title.toLowerCase().includes(sq) || p.sub.toLowerCase().includes(sq) || p.tags.some(t=>t.includes(sq));
+    return catOk && aiOk && sOk;
+  });
+
+  document.getElementById('totalCount').textContent = PROMPTS.length;
+
+  const lbl = document.getElementById('promptsLabel');
+  lbl.textContent = filtered.length + ' prompt' + (filtered.length!==1?'s':'') + ' encontrado' + (filtered.length!==1?'s':'');
+
+  if(!filtered.length){
+    wrap.innerHTML='<div class="empty"><div class="empty-icon">🔍</div><div style="font-size:14px;color:var(--dim)">Nenhum prompt encontrado</div></div>';
+    return;
+  }
+
+  filtered.forEach(p=>{
+    const badgeClass = p.ai==='claude'?'b-claude':p.ai==='chatgpt'?'b-chatgpt':p.ai==='gemini'?'b-gemini':'b-all';
+    const badgeLabel = p.ai==='claude'?'Claude':p.ai==='chatgpt'?'ChatGPT':p.ai==='gemini'?'Gemini':'Todos';
+
+    const card = document.createElement('div');
+    card.className='pcard';
+    card.id='card-'+p.id;
+
+    card.innerHTML=`
+      <div class="pcard-head">
+        <div class="pcard-left">
+          <div class="pcard-emoji">${p.emoji}</div>
+          <div>
+            <div class="pcard-title">${p.title}</div>
+            <div class="pcard-sub">${p.sub}</div>
+          </div>
+        </div>
+        <div class="ai-badge ${badgeClass}">${badgeLabel}</div>
+      </div>
+      <div class="pcard-preview" id="prev-${p.id}" onclick="toggleFull(${p.id})">${p.preview}</div>
+      <div class="expand-row" onclick="toggleFull(${p.id})">
+        <span class="chev" id="chev-${p.id}">▾</span>
+        <span id="expandTxt-${p.id}">Ver prompt completo</span>
+      </div>
+      <div class="pcard-full" id="full-${p.id}">${p.full}</div>
+      <div class="pcard-foot">
+        <div class="tags">${p.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+        <button class="copy-btn" id="copy-${p.id}" onclick="copyPrompt(${p.id})">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+          Copiar
+        </button>
+      </div>`;
+    wrap.appendChild(card);
+  });
+}
+
+function toggleFull(id){
+  const full = document.getElementById('full-'+id);
+  const chev = document.getElementById('chev-'+id);
+  const txt  = document.getElementById('expandTxt-'+id);
+  const prev = document.getElementById('prev-'+id);
+  const isOpen = full.classList.contains('open');
+  full.classList.toggle('open',!isOpen);
+  chev.classList.toggle('open',!isOpen);
+  txt.textContent = isOpen?'Ver prompt completo':'Fechar prompt';
+  prev.style.display = isOpen?'':'none';
+}
+
+function copyPrompt(id){
+  const p = PROMPTS.find(x=>x.id===id);
+  if(!p) return;
+  navigator.clipboard.writeText(p.full).then(()=>{
+    const btn = document.getElementById('copy-'+id);
+    btn.classList.add('copied');
+    btn.innerHTML='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Copiado!';
+    setTimeout(()=>{
+      btn.classList.remove('copied');
+      btn.innerHTML='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copiar';
+    },2000);
+  });
+}
+
+// ── AI TABS ──
+document.getElementById('aiRow').addEventListener('click',e=>{
+  const tab = e.target.closest('.ai-tab');
+  if(!tab) return;
+  document.querySelectorAll('.ai-tab').forEach(t=>t.classList.remove('active'));
+  tab.classList.add('active');
+  activeAI = tab.dataset.ai;
+  render();
+});
+
+// ── SEARCH ──
+document.getElementById('searchInput').addEventListener('input',e=>{
+  searchQ=e.target.value;
+  render();
+});
+
+// ── FOUNDER PHOTO ──
+const founderImg = document.getElementById('founderImg');
+const img = new Image();
+img.onload=()=>{
+  founderImg.innerHTML='';
+  img.style.cssText='width:100%;height:100%;object-fit:cover;object-position:top center;';
+  founderImg.appendChild(img);
+};
+img.src='/mnt/user-data/uploads/Gemini_Generated_Image_fcgvsffcgvsffcgv.png';
+
+// ── INIT ──
+render();
+</script>
+</html>
